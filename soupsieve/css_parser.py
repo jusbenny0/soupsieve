@@ -209,7 +209,7 @@ PAT_AT_RULE = fr'@{IDENTIFIER}'
 # Pseudo class `nth-child` (`:nth-child(an+b [of S]?)`, `:first-child`, etc.)
 PAT_PSEUDO_NTH_CHILD = fr'''
 (?P<pseudo_nth_child>{PAT_PSEUDO_CLASS_SPECIAL}
-(?P<nth_child>{NTH}|{NTH_KEYWORD}))(?:{WSC}*+\)|(?P<of>{WSC}++[oO][fF](?!{IDENT_CHAR}|\\){WSC}*+))
+(?P<nth_child>{NTH}|{NTH_KEYWORD}))(?:{WSC}*+\)|{WSC}++(?P<of>{IDENTIFIER}){WSC}*+)
 '''
 # Pseudo class `nth-of-type` (`:nth-of-type(an+b)`, `:first-of-type`, etc.)
 PAT_PSEUDO_NTH_TYPE = fr'''
@@ -1203,7 +1203,13 @@ class CSSParser:
 
                 sel.nth.append(ct.SelectorNth(s1, var, s2, False, last, nth_sel))
 
-            if m.group('of'):
+            of = m.group('of')
+            if of is not None:
+                # The keyword is an identifier token, so compare its value after resolving CSS escapes.
+                if util.ascii_lower(css_unescape(of)) != 'of':
+                    raise SelectorSyntaxError(
+                        f"Invalid syntax for pseudo class '{pseudo_sel}'", self.pattern, m.start(0)
+                    )
                 # Parse the rest of `of S`.
                 context = self.parse_pseudo_open(pseudo_sel, m.end(0), append_nth)
             else:

@@ -102,6 +102,16 @@ class TestNthChild(util.TestCase):
             flags=util.HTML
         )
 
+    def test_nth_child_of_s_escaped_keyword(self):
+        """Test that the identifier for `of` can contain CSS escapes."""
+
+        for selector, expected in (
+            (r":nth-child(2 \6f f .test)", ['4']),
+            (r":nth-last-child(2 \o\66 .test)", ['8']),
+        ):
+            with self.subTest(selector=selector):
+                self.assert_selector(self.MARKUP, selector, expected, flags=util.HTML)
+
     def test_nth_child_of_s_bad_separator(self):
         """Test that `of` must be a keyword of its own."""
 
@@ -111,6 +121,7 @@ class TestNthChild(util.TestCase):
             ":nth-child(odd ofp)",
             ":nth-child(odd of-p)",
             ":nth-child(odd of\\70)",
+            r":nth-child(odd \6f fo .test)",
             ":nth-child(odd of)",
             ":nth-child(odd/**/of)",
         ):

@@ -5,6 +5,8 @@ icon: lucide/scroll-text
 
 ## 4.1.7
 
+-   **FIX**: `:nth-child()` and `:nth-last-child()` now accept CSS escapes in the `of` keyword, as in
+    `:nth-child(2 \6f f .item)`.
 -   **FIX**: `:-soup-contains()`, `:-soup-contains-own()`, and `:contains()` now raise a `SelectorSyntaxError` when given
     something other than a comma separated list of identifiers and quoted strings. Unquoted text with a space, such as
     `:-soup-contains(some text)`, was silently parsed as a selector, as if it was in `:is()`. The error points at the
